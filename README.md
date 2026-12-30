@@ -121,7 +121,7 @@ The Windows PC is a laptop chip from 2017 (Core i7-7700HQ). In a browser at 1280
 
 `source/GMDragonBones_gml/GMDragonBones.yyp`, for GameMaker LTS 2026 / 2024.14.
 
-A dragon flies over a forest at night with a knight on its back and lights the beacons on the towers. It finds its own way; move the pointer to steer it and hold the button for fire. Buttons show its bones,
+A dragon flies over a forest at night with a knight on its back and lights the beacons on the towers. It finds its own way; move the pointer to steer it and hold the button for fire. Buttons show its bones and meshes,
 sweep a new skin over it and make it roar. "Close up" goes to a second scene, where a dragon on a castle wall turns its head to the pointer.
 
 - **The flight:** one file with three characters. The dragon has 51 bones; tail, body and neck are one mesh, and so is each wing. The knight is a character inside the dragon and plays its own animations

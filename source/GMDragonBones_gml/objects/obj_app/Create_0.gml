@@ -1,4 +1,4 @@
-// DRAGONBONES_RUN=autotest, film or quick (the flight), wallfilm or wallquick, -autotest on the command line, or ?autotest=1 in a browser. Without any: the demo.
+// DRAGONBONES_RUN=autotest, film or quick (the flight), wallfilm or wallquick, inside or insidequick (bones, meshes, the game), -autotest on the command line, or ?autotest=1 in a browser. Without any: the demo.
 mode = "";
 if (os_browser == browser_not_a_browser) mode = environment_get_variable("DRAGONBONES_RUN");
 for (var i = 0; i <= parameter_count(); i++) {

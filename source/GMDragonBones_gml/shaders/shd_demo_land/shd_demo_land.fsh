@@ -58,5 +58,5 @@ void main()
     c = mix(c, u_tint * 0.30 + vec3(0.10, 0.05, 0.12), smoothstep(-20.0, 120.0, down) * mist * 0.75 * (1.0 - 0.5 * u_row.w));
     vec2 g = v_place - u_glow.xy;
     c += u_glow_tint * u_glow.w * 0.30 / (1.0 + dot(g, g) / (u_glow.z * u_glow.z)) * (0.4 + 0.6 * exp(-max(0.0, d) * 0.12));
-    gl_FragColor = vec4(c, a);
+    gl_FragColor = vec4(c, a) * v_colour;
 }

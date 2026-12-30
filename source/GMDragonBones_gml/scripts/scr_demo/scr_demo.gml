@@ -33,6 +33,7 @@ function DragonScene(_file = "dragon") constructor
     horizon = [[1.0, 0.36, 0.14], [0.62, 0.36, 0.92], [0.98, 0.62, 0.16]];
     time = 0;
     cam = [640, 360, 1]; view = [1280, 720];
+    grow = 1; web = 9999; flesh = 1; hold_see = false; unit = [1, 0, 0]; edges = {};     // the look inside: how much of the skeleton is there, to which x the lines reach, how much of the drawing is left
 
     static start = function()
     {
@@ -161,7 +162,7 @@ function DragonScene(_file = "dragon") constructor
             cut += _dt * 1050;
             if (cut > 1240) { skin = new_skin; new_skin = -1; dragonbones_set_skin(dragon, skins[skin]); }
         }
-        see = clamp(see + (grid_view ? _dt : -_dt) * 1.6, 0, 1);
+        if (!hold_see) see = clamp(see + (grid_view ? _dt : -_dt) * 1.6, 0, 1);
     };
 
     // ---- drawing
@@ -201,50 +202,178 @@ function DragonScene(_file = "dragon") constructor
         shader_set_uniform_f_array(p_lit.fire_tint, _keep < 0 ? hot[new_skin] : hot[skin]);
         shader_set_uniform_f_array(p_lit.tint, tint(horizon));
         shader_set_uniform_f(p_lit.cut, cut, _keep, 0, 0);
-        shader_set_uniform_f(p_lit.sweep, sweep[0], sweep[1], 0, 0);
+        shader_set_uniform_f(p_lit.sweep, sweep[0], sweep[1], flesh, 0);
         dragonbones_draw(dragon);
         shader_reset();
     };
 
-    /// The grids and the bones as light.
-    static draw_grids = function()
+    /// The sheet of a plan behind the character, where one looks inside.
+    static draw_sheet = function(_move)
     {
-        var _p = dragon.part, _arm = _p.arm, _r = dragon.room_m, _i, _k, _v, _w, _x, _y, _a, _m = _p.wm, _o;
-        static _colours = [make_colour_rgb(90, 120, 255), make_colour_rgb(255, 90, 90), make_colour_rgb(255, 200, 70), make_colour_rgb(70, 235, 255), make_colour_rgb(255, 110, 230)];
-        gpu_set_blendmode(bm_add);
-        var _n = 0;
-        for (_i = 0; _i < _arm.bone_count; _i++)
+        var _a = max(sweep[0], -500), _b = min(sweep[1], 1900), _i;
+        if (_b <= _a) return;
+        draw_set_alpha(0.96 * see);
+        draw_rectangle_colour(_a, -700, _b, 1300, make_colour_rgb(9, 20, 44), make_colour_rgb(9, 20, 44), make_colour_rgb(4, 8, 20), make_colour_rgb(4, 8, 20), false);
+        draw_set_colour(make_colour_rgb(70, 130, 220));
+        for (_i = 0; _i < 62; _i++)
         {
-            if (_p.surf != undefined && _p.surf[_i] != undefined)
+            var _x = -500 + _i * 40 - _move mod 200;
+            draw_set_alpha(see * (_i mod 5 == 0 ? 0.24 : 0.09));
+            if (_x > _a && _x < _b) draw_line_width(_x, -700, _x, 1300, 1);
+            if (_i < 50) draw_line_width(_a, -700 + _i * 40, _b, -700 + _i * 40, 1);
+        }
+        draw_set_alpha(1);
+        draw_set_colour(c_white);
+    };
+
+    /// The lines of every mesh and the frames of the flat pictures. _p: a part, the character itself or one inside it.
+    static draw_lines = function(_p, _name)
+    {
+        var _s, _d, _v = [], _e, _i, _k, _a, _b, _x, _y, _x2, _y2, _l, _nx, _ny, _n = 0, _mesh, _c, _t1, _t2;
+        draw_primitive_begin(pr_trianglelist);
+        for (_s = 0; _s < _p.arm.slot_count; _s++)
+        {
+            _k = _p.disp[_s];
+            _d = _k < 0 || _p.table[_s] == undefined ? undefined : _p.table[_s][_k];
+            if (_d == undefined || _p.all_alphas[_s] <= 0) continue;
+            if (_d.kind == __DBO_CHILD)
             {
-                _v = _p.surf[_i].pts;
-                _w = _p.surf[_i].sx * 2 + 2;
-                draw_set_colour(_colours[_n mod 5]);
-                draw_set_alpha(see * (_n == 0 ? 0.45 : 0.85));
-                for (_k = 0; _k < array_length(_v); _k += 2)
-                {
-                    _x = _r[0] * _v[_k] + _r[2] * _v[_k + 1] + _r[4];
-                    _y = _r[1] * _v[_k] + _r[3] * _v[_k + 1] + _r[5];
-                    if (_x < sweep[0] || _x > sweep[1]) continue;
-                    if ((_k + 2) mod _w != 0) draw_line_width(_x, _y, _r[0] * _v[_k + 2] + _r[4], _r[3] * _v[_k + 3] + _r[5], 1.6);
-                    if (_k + _w < array_length(_v)) draw_line_width(_x, _y, _r[0] * _v[_k + _w] + _r[4], _r[3] * _v[_k + _w + 1] + _r[5], 1.6);
-                }
-                _n++;
+                if (_p.shown[_s] == undefined) continue;
+                draw_primitive_end();
+                draw_lines(_p.shown[_s], _name + string(_s) + "/");
+                draw_primitive_begin(pr_trianglelist);
+                _n = 0;
                 continue;
             }
+            if (_d.kind > __DBO_MESH || _d.uvs == undefined) continue;
+            _mesh = _d.geo != undefined;
+            __dragonbones_vertices(_p, _s, _d, _v, _p.rm, dragon.room_m);
+            _e = variable_struct_get(edges, _name + string(_s) + "_" + string(_k));
+            if (_e == undefined)
+            {
+                _e = edges_of(_mesh ? _d.geo.tris : [0, 1, 3, 1, 2, 3], !_mesh);
+                variable_struct_set(edges, _name + string(_s) + "_" + string(_k), _e);
+            }
+            _c = _mesh ? make_colour_rgb(60, 205, 255) : make_colour_rgb(150, 130, 255);
+            for (_i = 0; _i < array_length(_e); _i += 2)
+            {
+                _a = _e[_i] * 2;
+                _b = _e[_i + 1] * 2;
+                _x = _v[_a]; _y = _v[_a + 1]; _x2 = _v[_b]; _y2 = _v[_b + 1];
+                if (min(_x, _x2) > web) continue;
+                _l = max(0.001, point_distance(_x, _y, _x2, _y2));
+                _nx = (_y2 - _y) / _l * 0.62;
+                _ny = (_x - _x2) / _l * 0.62;
+                _t1 = clamp((web - _x) / 70, 0, 1);
+                _t2 = clamp((web - _x2) / 70, 0, 1);
+                _t1 = see * (_mesh ? 0.25 : 0.20) * _t1 * (1 + 3 * (1 - _t1));       // brighter where they are being drawn
+                _t2 = see * (_mesh ? 0.25 : 0.20) * _t2 * (1 + 3 * (1 - _t2));
+                draw_vertex_colour(_x + _nx, _y + _ny, _c, _t1);
+                draw_vertex_colour(_x - _nx, _y - _ny, _c, _t1);
+                draw_vertex_colour(_x2 + _nx, _y2 + _ny, _c, _t2);
+                draw_vertex_colour(_x - _nx, _y - _ny, _c, _t1);
+                draw_vertex_colour(_x2 + _nx, _y2 + _ny, _c, _t2);
+                draw_vertex_colour(_x2 - _nx, _y2 - _ny, _c, _t2);
+                _n += 6;
+                if (_n > 900)
+                {
+                    draw_primitive_end();
+                    draw_primitive_begin(pr_trianglelist);
+                    _n = 0;
+                }
+            }
+        }
+        draw_primitive_end();
+    };
+
+    /// Each line of the triangles once: pairs of corners.
+    static edges_of = function(_tris, _frame)
+    {
+        var _seen = {}, _out = [], _i, _k, _a, _b, _key;
+        for (_i = 0; _i < array_length(_tris); _i += 3) for (_k = 0; _k < 3; _k++)
+        {
+            _a = min(_tris[_i + _k], _tris[_i + (_k + 1) mod 3]);
+            _b = max(_tris[_i + _k], _tris[_i + (_k + 1) mod 3]);
+            _key = "e" + string(_a) + "_" + string(_b);
+            if (variable_struct_exists(_seen, _key) || (_frame && _a == 1 && _b == 3)) continue;
+            variable_struct_set(_seen, _key, true);
+            array_push(_out, _a, _b);
+        }
+        return _out;
+    };
+
+    /// The bones of a part as light.
+    static draw_bones = function(_p)
+    {
+        var _arm = _p.arm, _m = _p.rm, _i, _o, _a, _g, _x, _y, _x2, _y2, _d, _l, _mx, _my, _dx, _dy;
+        for (_i = 0; _i < _arm.bone_count; _i++)
+        {
             _a = _arm.bone_length[_i];
-            if (_a <= 0) continue;
+            _g = clamp((grow * (_arm.bone_count + 9) - _i) / 9, 0, 1);
+            if (_a <= 0 || _g <= 0 || (_p.surf != undefined && _p.surf[_i] != undefined)) continue;
             _o = _i * 6;
-            _x = _r[0] * _m[_o + 4] + _r[2] * _m[_o + 5] + _r[4];
-            _y = _r[1] * _m[_o + 4] + _r[3] * _m[_o + 5] + _r[5];
-            if (_x < sweep[0] || _x > sweep[1]) continue;
-            var _ex = _m[_o + 4] + _m[_o] * _a, _ey = _m[_o + 5] + _m[_o + 1] * _a, _x2 = _r[0] * _ex + _r[2] * _ey + _r[4], _y2 = _r[1] * _ex + _r[3] * _ey + _r[5], _d = point_direction(_x, _y, _x2, _y2), _l = min(9, point_distance(_x, _y, _x2, _y2) * 0.14);
-            var _mx = lerp(_x, _x2, 0.18), _my = lerp(_y, _y2, 0.18), _dx = lengthdir_x(_l, _d + 90), _dy = lengthdir_y(_l, _d + 90);
-            draw_set_colour(make_colour_rgb(255, 160, 60));
-            draw_set_alpha(0.8 * see);
+            _x = _m[_o + 4];
+            _y = _m[_o + 5];
+            _x2 = _x + _m[_o] * _a * _g;
+            _y2 = _y + _m[_o + 1] * _a * _g;
+            _d = point_direction(_x, _y, _x2, _y2);
+            _l = min(9, point_distance(_x, _y, _x2, _y2) * 0.14);
+            _mx = lerp(_x, _x2, 0.18);
+            _my = lerp(_y, _y2, 0.18);
+            _dx = lengthdir_x(_l, _d + 90);
+            _dy = lengthdir_y(_l, _d + 90);
+            draw_set_colour(merge_colour(make_colour_rgb(255, 245, 210), make_colour_rgb(255, 150, 50), _g));
+            draw_set_alpha(0.62 * see);
             draw_triangle(_x, _y, _mx + _dx, _my + _dy, _mx - _dx, _my - _dy, false);
             draw_triangle(_x2, _y2, _mx + _dx, _my + _dy, _mx - _dx, _my - _dy, false);
+            draw_set_alpha(0.9 * see);
             draw_circle(_x, _y, 3.4, false);
+        }
+        for (_i = 0; _i < _arm.slot_count; _i++) if (_p.shown[_i] != undefined) draw_bones(_p.shown[_i]);
+    };
+
+    /// The lines of the meshes, the grids and the bones as light, only between the two ends of the sweep.
+    static draw_grids = function()
+    {
+        var _p = dragon.part, _r = dragon.room_m, _i, _k, _v, _w, _x, _y, _a, _n = 0, _part = sweep[0] > -390 || sweep[1] < 1690, _was;
+        static _colours = [make_colour_rgb(90, 120, 255), make_colour_rgb(255, 90, 90), make_colour_rgb(255, 200, 70), make_colour_rgb(70, 235, 255), make_colour_rgb(255, 110, 230)];
+        if (_part)
+        {
+            _was = gpu_get_scissor();
+            _x = clamp(sweep[0] * unit[0] + unit[1], 0, unit[2]);
+            gpu_set_scissor(_x, 0, max(1, clamp(sweep[1] * unit[0] + unit[1], 0, unit[2]) - _x), 4000);
+        }
+        gpu_set_blendmode(bm_add);
+        draw_lines(_p, "");
+        for (_i = 0; _i < _p.arm.bone_count; _i++)
+        {
+            if (_p.surf == undefined || _p.surf[_i] == undefined) continue;
+            _v = _p.surf[_i].pts;
+            _w = _p.surf[_i].sx * 2 + 2;
+            draw_set_colour(_colours[_n mod 5]);
+            for (_k = 0; _k < array_length(_v); _k += 2)
+            {
+                _x = _r[0] * _v[_k] + _r[2] * _v[_k + 1] + _r[4];
+                _y = _r[1] * _v[_k] + _r[3] * _v[_k + 1] + _r[5];
+                _a = clamp((web - _x) / 70, 0, 1);
+                if (_a <= 0) continue;
+                draw_set_alpha(see * _a * (_n == 0 ? 0.30 : 0.62));
+                if ((_k + 2) mod _w != 0) draw_line_width(_x, _y, _r[0] * _v[_k + 2] + _r[4], _r[3] * _v[_k + 3] + _r[5], 1.7);
+                if (_k + _w < array_length(_v)) draw_line_width(_x, _y, _r[0] * _v[_k + _w] + _r[4], _r[3] * _v[_k + _w + 1] + _r[5], 1.7);
+            }
+            _n++;
+        }
+        draw_bones(_p);
+        if (_part)
+        {
+            gpu_set_scissor(_was);
+            for (_i = 0; _i < 2; _i++) if (sweep[_i] > -390 && sweep[_i] < 1690) for (_k = 0; _k < 4; _k++)
+            {
+                draw_set_colour(_k == 0 ? c_white : make_colour_rgb(255, 170, 90));
+                draw_set_alpha([0.95, 0.40, 0.16, 0.07][_k]);
+                _w = [1.5, 5, 14, 34][_k];
+                draw_rectangle(sweep[_i] - _w, -700, sweep[_i] + _w, 1300, false);
+            }
         }
         gpu_set_blendmode(bm_normal);
         draw_set_alpha(1);
@@ -263,6 +392,7 @@ function DragonScene(_file = "dragon") constructor
         for (_i = 0; _i < array_length(puffs); _i++)
         {
             _s = puffs[_i];
+            if (see >= 1 && _s[2] < 0 && _s[0] > sweep[0] && _s[0] < sweep[1]) continue;     // the beacons are behind the sheet
             if (_i mod 150 == 149) { draw_primitive_end(); draw_primitive_begin_texture(pr_trianglelist, sprite_get_texture(lean, 0)); }
             _r = (16 + 175 * power(_s[4], 1.15)) * _s[9];
             _c = lengthdir_x(_r, _s[8]);
@@ -328,6 +458,7 @@ function DragonScene(_file = "dragon") constructor
         gpu_set_blendenable(true);
         gpu_set_blendmode_ext_sepalpha(bm_src_alpha, bm_inv_src_alpha, bm_one, bm_inv_src_alpha);
         draw_rectangle_colour(-500, DR_Y + 60, 1780, 1100, make_colour_rgb(34, 22, 40), make_colour_rgb(34, 22, 40), make_colour_rgb(8, 5, 12), make_colour_rgb(8, 5, 12), false);
+        if (see > 0) draw_sheet(0);
         draw_dragon(new_skin >= 0 ? 1 : 0);
         if (new_skin >= 0)
         {
@@ -350,6 +481,7 @@ function DragonScene(_file = "dragon") constructor
         var _m = matrix_build(_pw / 2 - (cam[0] + _j * sin(time * 61)) * _z, _ph / 2 - (cam[1] + _j * sin(time * 47)) * _z, 0, 0, 0, 0, _z, _z, 1);
         var _filter = gpu_get_texfilter();
         gpu_set_texfilter(true);
+        unit = [_z, _m[12], _pw];
         surface_set_target(scene);
         draw_clear(c_black);
         matrix_set(matrix_world, _m);
@@ -499,6 +631,8 @@ function demo_draw() {
 function demo_film_draw(quick) {
     static f = 0;
     static out = -1;
+    static inside = environment_get_variable("DRAGONBONES_RUN") == "inside" || environment_get_variable("DRAGONBONES_RUN") == "insidequick";
+    if (inside) demo_scene(f < 450 ? "flight" : "wall");
     var s = global.demo.scene;      // the flight, or with DRAGONBONES_RUN=wallfilm the wall
     if (s.problem != "") {
         show_debug_message("ERROR in the film: " + s.problem);
@@ -506,12 +640,17 @@ function demo_film_draw(quick) {
         return;
     }
     if (!dragonbones_is_ready(s.data)) return;
-    if (f >= 720) {
+    if (f >= (inside ? 900 : 720)) {
         game_end();
         return;
     }
     repeat (quick ? 15 : 1) {
-        if (s == global.demo.flight) demo_film_flight(s, f / 30, 1 / 30);
+        if (inside) {
+            s = demo_scene(f < 450 ? "flight" : "wall");
+            if (!dragonbones_is_ready(s.data)) return;
+            demo_film_inside(s, f / 30, 1 / 30);
+        }
+        else if (s == global.demo.flight) demo_film_flight(s, f / 30, 1 / 30);
         else demo_film(s, f / 30, 1 / 30);
         f++;
     }

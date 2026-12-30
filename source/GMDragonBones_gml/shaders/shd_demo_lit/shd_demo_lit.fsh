@@ -13,7 +13,7 @@ uniform vec4 u_fire;      // x, y, reach, power of the fire
 uniform vec3 u_fire_tint;
 uniform vec3 u_tint;      // the light of the horizon
 uniform vec4 u_cut;       // x of a cut, side to keep (0: all)
-uniform vec4 u_sweep;     // the grid view shows between x and y
+uniform vec4 u_sweep;     // the look inside shows between x and y; z: how much of the drawing is left there
 
 void main()
 {
@@ -56,7 +56,8 @@ void main()
     c += (skin * 0.7 + u_fire_tint * 0.45) * lean.b * u_set.z;
     float view = u_set.x * smoothstep(u_sweep.x - 1.0, u_sweep.x + 1.0, v_place.x) * smoothstep(u_sweep.y + 1.0, u_sweep.y - 1.0, v_place.x);
     float grey = dot(c, vec3(0.3, 0.5, 0.2));
-    c = mix(c, vec3(0.02, 0.05, 0.13) + vec3(0.10, 0.30, 0.52) * grey, view * 0.86);
+    float line = pow(1.0 - n.z, 1.5);
+    c = mix(c, vec3(0.015, 0.05, 0.12) + vec3(0.12, 0.40, 0.72) * (grey * 1.15 + line * 0.5) + vec3(0.55, 0.36, 0.05) * smoothstep(0.42, 0.62, min(skin.r, skin.g * 1.25) - skin.b), view * 0.95);
     if (u_cut.y != 0.0) c += u_fire_tint * exp(-abs(v_place.x - u_cut.x) / 9.0) * 1.8;
-    gl_FragColor = vec4(c, t.a) * v_colour;
+    gl_FragColor = vec4(c, t.a * mix(1.0, u_sweep.z, view)) * v_colour;
 }

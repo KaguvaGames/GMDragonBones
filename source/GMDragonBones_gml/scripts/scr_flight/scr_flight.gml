@@ -206,7 +206,7 @@ function FlightScene() : DragonScene("flyer") constructor
             cut += _dt * 1050;
             if (cut > 1340) { skin = new_skin; new_skin = -1; dragonbones_set_skin(dragon, skins[skin]); }
         }
-        see = clamp(see + (grid_view ? _dt : -_dt) * 1.6, 0, 1);
+        if (!hold_see) see = clamp(see + (grid_view ? _dt : -_dt) * 1.6, 0, 1);
     };
 
     /// A row of forest. _by: how fast it passes, 1 is as fast as the towers.
@@ -260,6 +260,8 @@ function FlightScene() : DragonScene("flyer") constructor
         land(0.42, 655, 0.62, 0.25);
         draw_towers();
         land(1, 745, 1.05, 0.62);
+        if (see > 0) land(1.7, 850, 1.7, 1);       // behind the sheet; the one in front fades
+        if (see > 0) draw_sheet(way);
         draw_dragon(new_skin >= 0 ? 1 : 0);
         if (new_skin >= 0)
         {
@@ -268,7 +270,9 @@ function FlightScene() : DragonScene("flyer") constructor
             dragonbones_set_skin(dragon, skins[skin]);
         }
         if (see > 0) draw_grids();
-        land(1.7, 850, 1.7, 1);
+        draw_set_alpha(1 - see);
+        if (see < 1) land(1.7, 850, 1.7, 1);
+        draw_set_alpha(1);
         draw_sparks();
         draw_fire();
     };
@@ -311,6 +315,64 @@ function demo_film_flight(s, t, dt) {
         s.place[1] -= dt * 420 * ease(22.3, 24, t);
     }
     var c = [[0, 640, 380, 0.94], [2.2, 640, 380, 0.94], [4.2, 560, 330, 1.16], [6.4, 640, 380, 0.96], [8.2, 640, 330, 1.05], [9.4, 640, 270, 1.5], [10.8, 640, 270, 1.5], [12.4, 640, 370, 0.98], [14.0, 540, 330, 1.22], [16.6, 540, 330, 1.22], [18.2, 640, 370, 0.98], [24, 640, 370, 0.98]];
+    for (i = 0; i < array_length(c) - 2 && t > c[i + 1][0]; i++) {}
+    k = ease(c[i][0], c[i + 1][0], t);
+    s.cam = [lerp(c[i][1], c[i + 1][1], k), lerp(c[i][2], c[i + 1][2], k), lerp(c[i][3], c[i + 1][3], k)];
+    s.update(dt);
+}
+
+/// The film of what is inside: 30 seconds. First the skeleton, then the lines, then the drawing; half and half, and the game. The flight for 15 seconds, then the wall.
+function demo_film_inside(s, t, dt) {
+    var now = function(t, a) { return t >= a - 1 / 60 && t < a + 1 / 60; }, i, k, c, fly = s == global.demo.flight;
+    var ease = function(a, b, t) { var k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+    s.hold_see = true;
+    if (fly) {
+        if (now(t, 0)) {
+            random_set_seed(5);
+            s.start();
+            s.next_bolt = 99;
+            s.next_tower = 3560;
+            s.place = [440, 300];
+        }
+        s.see = 1;
+        s.grow = ease(-0.4, 2.8, t) * 0.999;
+        s.web = -300 + 1700 * ease(3.0, 5.0, t);
+        s.flesh = ease(4.4, 5.4, t);
+        // the light line: everything inside, the game comes from the left; half and half; the game
+        if (t < 9.6) s.sweep = [-400 + 2000 * ease(6.0, 7.6, t), 1700];
+        else s.sweep = [-400, -400 + 960 * ease(9.4, 10.6, t) + 210 * sin((t - 10.6) * 2.0) * ease(10.6, 11.2, t) * (1 - ease(12.9, 13.5, t)) - 960 * ease(13.5, 14.4, t)];
+        if (s.sweep[0] >= 1590 || s.sweep[1] <= -390) s.see = 0;
+        if (now(t, 8.5)) s.next_tower = 99999;
+        s.pilot();
+        if (t < 7.6) { s.burn = false; s.aim = [940, 400 + 60 * sin(t * 1.5)]; }
+        if (now(t, 11.9)) s.say("roar");
+        c = [[0, 480, 300, 1.32], [3.0, 480, 300, 1.32], [5.2, 560, 320, 1.16], [7.2, 640, 370, 0.98], [9.6, 640, 370, 0.98], [11.0, 600, 320, 1.16], [13.2, 600, 320, 1.16], [14.6, 640, 370, 0.98], [15, 640, 370, 0.98]];
+    }
+    else {
+        if (now(t, 15)) {
+            random_set_seed(8);
+            s.start();
+            s.next_bolt = 99;
+            s.say("rise");
+            repeat (120) s.update(dt);
+            s.say("calm");
+            repeat (30) s.update(dt);
+        }
+        s.see = 1;
+        s.grow = ease(14.9, 16.4, t) * 0.999;
+        s.web = -300 + 1900 * ease(16.0, 17.8, t);
+        s.flesh = ease(17.6, 18.8, t);
+        if (t < 23.0) s.sweep = [-400, 1700 - 2100 * ease(20.6, 22.2, t)];
+        else s.sweep = [-400, -400 + 1040 * ease(23.0, 24.0, t) + 260 * sin((t - 24.0) * 1.9) * ease(24.0, 24.8, t) * (1 - ease(26.2, 26.8, t)) - 1040 * ease(26.8, 27.6, t)];
+        if (s.sweep[1] <= -390) s.see = 0;
+        var look = [[15, 640, 320], [16.8, 640, 320], [17.6, 1100, 300], [18.6, 1100, 420], [19.6, 180, 420], [20.6, 180, 220], [21.6, 640, 320], [23.4, 640, 320], [24.4, 1080, 300], [25.6, 200, 330], [26.6, 640, 320], [30, 640, 320]];
+        for (i = 0; i < array_length(look) - 2 && t > look[i + 1][0]; i++) {}
+        k = ease(look[i][0], look[i + 1][0], t);
+        s.aim = [lerp(look[i][1], look[i + 1][1], k), lerp(look[i][2], look[i + 1][2], k)];
+        if (now(t, 27.4)) s.say("roar");
+        if (now(t, 22.4)) s.blink = 1;
+        c = [[15, 640, 330, 1.22], [17, 640, 320, 1.30], [19, 640, 300, 1.55], [21, 640, 300, 1.55], [22.6, 640, 330, 1.25], [23.8, 640, 330, 1.25], [27, 640, 330, 1.25], [28.4, 640, 366, 1.0], [30, 640, 366, 1.0]];
+    }
     for (i = 0; i < array_length(c) - 2 && t > c[i + 1][0]; i++) {}
     k = ease(c[i][0], c[i + 1][0], t);
     s.cam = [lerp(c[i][1], c[i + 1][1], k), lerp(c[i][2], c[i + 1][2], k), lerp(c[i][3], c[i + 1][3], k)];

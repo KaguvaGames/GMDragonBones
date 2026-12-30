@@ -1,5 +1,5 @@
 if (mode == "autotest") test_draw();
-else if (mode == "film" || mode == "quick" || mode == "wallfilm" || mode == "wallquick") demo_film_draw(mode == "quick" || mode == "wallquick");
+else if (mode == "film" || mode == "quick" || mode == "wallfilm" || mode == "wallquick" || mode == "inside" || mode == "insidequick") demo_film_draw(string_pos("quick", mode) > 0);
 else {
     demo_screen();
     demo_draw();

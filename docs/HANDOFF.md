@@ -29,6 +29,6 @@ taken from the height maps, the grids folded over at the edges.
 
 ## Running
 
-- `tools/windows/run_windows.ps1 -Run autotest` (or `film`, `quick`, `wallfilm`, `wallquick`). From SSH use `run_task.ps1`: a window can't open in session 0.
+- `tools/windows/run_windows.ps1 -Run autotest` (or `film`, `quick`, `wallfilm`, `wallquick`, `inside`, `insidequick`: the film from the bones to the game). From SSH use `run_task.ps1`: a window can't open in session 0.
 - `tools/web/run_web.ps1`, `tools/linux/run_linux.sh`, `tools/mac/run_mac.sh`, `tools/mac/ios_*.sh`, `tools/android/apk.ps1`.
 - Igor says "ok" in spite of GML errors: the scripts look for `Error : gml` in the log.
