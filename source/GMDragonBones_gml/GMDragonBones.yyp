@@ -1,0 +1,423 @@
+{
+  "$GMProject": "v1",
+  "%Name": "GMDragonBones",
+  "AudioGroups": [
+    {
+      "$GMAudioGroup": "v1",
+      "%Name": "audiogroup_default",
+      "exportDir": "",
+      "targets": -1,
+      "name": "audiogroup_default",
+      "resourceType": "GMAudioGroup",
+      "resourceVersion": "2.0"
+    }
+  ],
+  "configs": {
+    "children": [],
+    "name": "Default"
+  },
+  "defaultScriptType": 0,
+  "Folders": [
+    {
+      "$GMFolder": "",
+      "%Name": "GMDragonBones",
+      "folderPath": "folders/GMDragonBones.yy",
+      "name": "GMDragonBones",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Demo",
+      "folderPath": "folders/Demo.yy",
+      "name": "Demo",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Objects",
+      "folderPath": "folders/Demo/Objects.yy",
+      "name": "Objects",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Rooms",
+      "folderPath": "folders/Demo/Rooms.yy",
+      "name": "Rooms",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Scripts",
+      "folderPath": "folders/Demo/Scripts.yy",
+      "name": "Scripts",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMFolder": "",
+      "%Name": "Sounds",
+      "folderPath": "folders/Demo/Sounds.yy",
+      "name": "Sounds",
+      "resourceType": "GMFolder",
+      "resourceVersion": "2.0"
+    }
+  ],
+  "ForcedPrefabProjectReferences": [],
+  "IncludedFiles": [
+    {
+      "$GMIncludedFile": "",
+      "%Name": "dragon_ember_tex.json",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "dragon_ember_tex.json",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "dragon_ember_tex.png",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "dragon_ember_tex.png",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "dragon_frost_tex.json",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "dragon_frost_tex.json",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "dragon_frost_tex.png",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "dragon_frost_tex.png",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "dragon_n.png",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "dragon_n.png",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "dragon_ske.json",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "dragon_ske.json",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "dragon_venom_tex.json",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "dragon_venom_tex.json",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "dragon_venom_tex.png",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "dragon_venom_tex.png",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "flyer_ember_tex.json",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "flyer_ember_tex.json",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "flyer_ember_tex.png",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "flyer_ember_tex.png",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "flyer_frost_tex.json",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "flyer_frost_tex.json",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "flyer_frost_tex.png",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "flyer_frost_tex.png",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "flyer_n.png",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "flyer_n.png",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "flyer_ske.json",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "flyer_ske.json",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "flyer_venom_tex.json",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "flyer_venom_tex.json",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "flyer_venom_tex.png",
+      "CopyToMask": -1,
+      "filePath": "datafiles",
+      "name": "flyer_venom_tex.png",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "probe.golden.json",
+      "CopyToMask": -1,
+      "filePath": "datafiles/tests",
+      "name": "probe.golden.json",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "probe_old.golden.json",
+      "CopyToMask": -1,
+      "filePath": "datafiles/tests",
+      "name": "probe_old.golden.json",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "probe_old_ske.json",
+      "CopyToMask": -1,
+      "filePath": "datafiles/tests",
+      "name": "probe_old_ske.json",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "probe_old_tex.json",
+      "CopyToMask": -1,
+      "filePath": "datafiles/tests",
+      "name": "probe_old_tex.json",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "probe_ske.json",
+      "CopyToMask": -1,
+      "filePath": "datafiles/tests",
+      "name": "probe_ske.json",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMIncludedFile": "",
+      "%Name": "probe_tex.json",
+      "CopyToMask": -1,
+      "filePath": "datafiles/tests",
+      "name": "probe_tex.json",
+      "resourceType": "GMIncludedFile",
+      "resourceVersion": "2.0"
+    }
+  ],
+  "isEcma": false,
+  "LibraryEmitters": [],
+  "MetaData": {
+    "IDEVersion": "2024.14.4.222"
+  },
+  "resources": [
+    {
+      "id": {
+        "name": "DragonBones",
+        "path": "scripts/DragonBones/DragonBones.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "DragonBones_draw",
+        "path": "scripts/DragonBones_draw/DragonBones_draw.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "DragonBones_load",
+        "path": "scripts/DragonBones_load/DragonBones_load.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "DragonBones_pose",
+        "path": "scripts/DragonBones_pose/DragonBones_pose.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "scr_demo",
+        "path": "scripts/scr_demo/scr_demo.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "scr_flight",
+        "path": "scripts/scr_flight/scr_flight.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "scr_tests",
+        "path": "scripts/scr_tests/scr_tests.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "scr_tests_player",
+        "path": "scripts/scr_tests_player/scr_tests_player.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "shd_demo_blur",
+        "path": "shaders/shd_demo_blur/shd_demo_blur.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "shd_demo_fire",
+        "path": "shaders/shd_demo_fire/shd_demo_fire.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "shd_demo_grey",
+        "path": "shaders/shd_demo_grey/shd_demo_grey.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "shd_demo_land",
+        "path": "shaders/shd_demo_land/shd_demo_land.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "shd_demo_lit",
+        "path": "shaders/shd_demo_lit/shd_demo_lit.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "shd_demo_post",
+        "path": "shaders/shd_demo_post/shd_demo_post.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "shd_demo_sky",
+        "path": "shaders/shd_demo_sky/shd_demo_sky.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "shd_dragonbones",
+        "path": "shaders/shd_dragonbones/shd_dragonbones.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "obj_app",
+        "path": "objects/obj_app/obj_app.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "obj_follower",
+        "path": "objects/obj_follower/obj_follower.yy"
+      }
+    },
+    {
+      "id": {
+        "name": "rm_main",
+        "path": "rooms/rm_main/rm_main.yy"
+      }
+    }
+  ],
+  "RoomOrderNodes": [
+    {
+      "roomId": {
+        "name": "rm_main",
+        "path": "rooms/rm_main/rm_main.yy"
+      }
+    }
+  ],
+  "templateType": "game",
+  "TextureGroups": [
+    {
+      "$GMTextureGroup": "",
+      "%Name": "Default",
+      "autocrop": true,
+      "border": 2,
+      "compressFormat": "bz2",
+      "customOptions": "",
+      "directory": "",
+      "groupParent": null,
+      "isScaled": true,
+      "loadType": "default",
+      "mipsToGenerate": 0,
+      "targets": -1,
+      "name": "Default",
+      "resourceType": "GMTextureGroup",
+      "resourceVersion": "2.0"
+    }
+  ],
+  "name": "GMDragonBones",
+  "resourceType": "GMProject",
+  "resourceVersion": "2.0"
+}
