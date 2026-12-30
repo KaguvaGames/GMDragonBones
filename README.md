@@ -91,24 +91,26 @@ corner, colour and event with what the official runtime gives. It also loads 11 
 | macOS | 32835 passed, 0 failed | Mac mini (Apple chip) |
 | Linux | 32835 passed, 0 failed | Ubuntu 24.04, virtual machine |
 | HTML5 | 32835 passed, 0 failed | Microsoft Edge |
+| Android | 32835 passed, 0 failed | real Pixel 9 (29 December 2026) |
 | Android | 32835 passed, 0 failed | emulator, Android 15 |
+| iOS | 32835 passed, 0 failed | real iPhone 13 (29 December 2026) |
 | iOS | 32835 passed, 0 failed | simulator, iOS 27.2 |
 
 The largest difference from the official runtime was 0.00015 of a value.
 
-**Not tried:** real phones, Safari and Firefox, consoles, compiled builds (YYC), and files exported by LoongBones itself: the examples come from the DragonBones project. The example characters are not ours to share, so the
+**Not tried:** other phones and tablets, playing the demo by hand on a phone, Safari and Firefox, consoles, compiled builds (YYC), and files exported by LoongBones itself: the examples come from the DragonBones project. The example characters are not ours to share, so the
 copy you download runs only the two made for this test: 4582 checks in all.
 
 ## Speed
 
 Milliseconds for one frame, interpreted builds (VM).
 
-| | Windows PC | Mac mini |
-|---|---|---|
-| The flying dragon with its knight: 58 bones, 583 mesh points: pose | 1.0 to 1.1 | 0.46 |
-| The same, drawn | 4.3 to 6.1 | 2.0 |
-| The dragon on the wall: 47 bones, 5 surfaces, 1,010 mesh points: pose | 2.6 to 2.8 | 1.2 |
-| The same, drawn | 7.5 to 8.1 | 3.3 |
+| | Windows PC | Mac mini | Pixel 9 | iPhone 13 |
+|---|---|---|---|---|
+| The flying dragon with its knight: 58 bones, 583 mesh points: pose | 1.0 to 1.1 | 0.46 | 0.53 | 0.44 |
+| The same, drawn | 4.3 to 6.1 | 2.0 | 2.3 | 2.0 |
+| The dragon on the wall: 47 bones, 5 surfaces, 1,010 mesh points: pose | 2.6 to 2.8 | 1.2 | 1.4 | 1.1 |
+| The same, drawn | 7.5 to 8.1 | 3.3 | 3.9 | 3.3 |
 
 The dragons are big characters for the middle of the screen. The 15 example characters took 0.07 to 1.4 ms to pose on the Windows PC, except one with 135 bones and 117 surfaces: 27 ms. Surfaces and large
 meshes cost the most. For crowds, record the animation with `dragonbones_clip_create`.
