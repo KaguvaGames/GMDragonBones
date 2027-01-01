@@ -312,6 +312,12 @@
     },
     {
       "id": {
+        "name": "scr_shows",
+        "path": "scripts/scr_shows/scr_shows.yy"
+      }
+    },
+    {
+      "id": {
         "name": "scr_tests",
         "path": "scripts/scr_tests/scr_tests.yy"
       }

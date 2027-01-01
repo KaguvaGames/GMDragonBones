@@ -9,6 +9,7 @@ function FlightScene() : DragonScene("flyer") constructor
 {
     p_land = uniform(shd_demo_land, ["time", "row", "tint", "glow", "glow_tint"]);
     towers = []; way = 0; lit = 0; alone = true;
+    show = undefined;           // one of the shows of scr_shows, or undefined: the flight from beacon to beacon
     horizon = [[0.23, 0.32, 0.72], [0.86, 0.34, 0.13], [0.56, 0.23, 0.70]];       // a cold night for the red dragon, a warm evening for the blue one
 
     static start = function()
@@ -131,7 +132,9 @@ function FlightScene() : DragonScene("flyer") constructor
         dragonbones_steer(dragon, "eye", clamp(_a / 40, -1, 1) * 0.5 + 0.5);
         dragonbones_steer(dragon, "mouth", mouth);
         dragonbones_steer(dragon, "blink", max(sin(blink * pi), burn ? 0.30 : 0));
+        if (show != undefined) show.before(_dt);
         dragonbones_update(dragon, _dt);
+        if (show != undefined) show.after(_dt);
         // fire
         heat += ((burn ? 1 : 0) - heat) * (1 - exp(-_dt * (burn ? 9 : 5)));
         if (burn && mouth > 0.4)
@@ -262,6 +265,7 @@ function FlightScene() : DragonScene("flyer") constructor
         land(1, 745, 1.05, 0.62);
         if (see > 0) land(1.7, 850, 1.7, 1);       // behind the sheet; the one in front fades
         if (see > 0) draw_sheet(way);
+        if (show != undefined) show.paint_behind();
         draw_dragon(new_skin >= 0 ? 1 : 0);
         if (new_skin >= 0)
         {
@@ -273,13 +277,15 @@ function FlightScene() : DragonScene("flyer") constructor
         draw_set_alpha(1 - see);
         if (see < 1) land(1.7, 850, 1.7, 1);
         draw_set_alpha(1);
+        if (show != undefined) show.paint();
         draw_sparks();
         draw_fire();
     };
 
     static play = function(_dt, _mx, _my, _held)
     {
-        if (alone) pilot();
+        if (show != undefined) show.pilot(alone, _mx, _my, _held);
+        else if (alone) pilot();
         else
         {
             aim = [_mx, _my];

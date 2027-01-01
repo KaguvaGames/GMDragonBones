@@ -31,7 +31,7 @@ function DragonScene(_file = "dragon") constructor
     hot = [[1.0, 0.50, 0.12], [0.20, 0.72, 1.0], [0.55, 1.0, 0.16]];
     cold = [[0.55, 0.05, 0.02], [0.05, 0.12, 0.62], [0.05, 0.36, 0.10]];
     horizon = [[1.0, 0.36, 0.14], [0.62, 0.36, 0.92], [0.98, 0.62, 0.16]];
-    time = 0;
+    time = 0; lamp = undefined;       // a small light in the air: [x, y]
     cam = [640, 360, 1]; view = [1280, 720];
     grow = 1; web = 9999; flesh = 1; hold_see = false; unit = [1, 0, 0]; edges = {};     // the look inside: how much of the skeleton is there, to which x the lines reach, how much of the drawing is left
 
@@ -198,7 +198,8 @@ function DragonScene(_file = "dragon") constructor
         shader_set(shd_demo_lit);
         texture_set_stage(p_lit.lean, sprite_get_texture(lean, 0));
         shader_set_uniform_f(p_lit.set, see, bolt, 0.95 + 0.3 * sin(time * 2.2) + 1.3 * heat + 0.7 * shake, 1);
-        shader_set_uniform_f(p_lit.fire, _p[0], _p[1], 185, heat * (1.5 + 0.35 * sin(time * 31) + 0.2 * sin(time * 53)));
+        if (lamp != undefined && heat < 0.05) shader_set_uniform_f(p_lit.fire, lamp[0], lamp[1], 210, 1.5 + 0.1 * sin(time * 9));
+        else shader_set_uniform_f(p_lit.fire, _p[0], _p[1], 185, heat * (1.5 + 0.35 * sin(time * 31) + 0.2 * sin(time * 53)));
         shader_set_uniform_f_array(p_lit.fire_tint, _keep < 0 ? hot[new_skin] : hot[skin]);
         shader_set_uniform_f_array(p_lit.tint, tint(horizon));
         shader_set_uniform_f(p_lit.cut, cut, _keep, 0, 0);
@@ -440,6 +441,16 @@ function DragonScene(_file = "dragon") constructor
         scene = _q[0][0]; soft = _q[1][0]; soft2 = _q[2][0];
     };
 
+    static draw_lamp = function()
+    {
+        if (lamp == undefined) return;
+        gpu_set_blendmode(bm_add);
+        show_glow(lamp[0], lamp[1], 150 + 6 * sin(time * 7), make_colour_rgb(255, 170, 70), 0.42);
+        show_glow(lamp[0], lamp[1], 44, make_colour_rgb(255, 205, 120), 0.85);
+        show_glow(lamp[0], lamp[1], 17, c_white, 1);
+        gpu_set_blendmode(bm_normal);
+    };
+
     /// Everything there is to see, in units of the scene.
     static paint = function()
     {
@@ -467,6 +478,7 @@ function DragonScene(_file = "dragon") constructor
             dragonbones_set_skin(dragon, skins[skin]);
         }
         if (see > 0) draw_grids();
+        draw_lamp();
         draw_sparks();
         draw_fire();
     };
@@ -516,6 +528,7 @@ function DragonScene(_file = "dragon") constructor
         if (state == "away" && clock > next) say("rise");
         else if (state == "calm" && clock > 14) say("roar");
         aim = [_mx, _my];
+        lamp = _held ? undefined : [_mx, _my];
         burn = _held && (state == "calm" || state == "flap");
         if (burn) clock = min(clock, 8);
         update(_dt);
@@ -535,8 +548,8 @@ function demo_text(xx, yy, text, colour = c_white, scale = 1.25, align = fa_left
     draw_text_transformed(xx, yy, text, scale, scale, 0);
 }
 
-/// A button. True in the step it is pressed.
-function demo_button(xx, yy, w, h, label, on = false) {
+/// A button. True in the step it is pressed; key: the letter that presses it too.
+function demo_button(xx, yy, w, h, label, on = false, key = "") {
     var d = global.demo, inside = point_in_rectangle(d.mx, d.my, xx, yy, xx + w, yy + h);
     array_push(d.buttons, [xx, yy, w, h]);
     draw_set_alpha(on ? 0.95 : 0.6);
@@ -546,7 +559,7 @@ function demo_button(xx, yy, w, h, label, on = false) {
     draw_set_colour(inside ? c_white : make_colour_rgb(190, 160, 170));
     draw_roundrect_ext(xx, yy, xx + w, yy + h, 14, 14, true);
     demo_text(xx + w / 2, yy + h / 2, label, c_white, min(1.25, (w - 10) / max(1, string_width(label))), fa_center);
-    return inside && d.pressed;
+    return (inside && d.pressed) || (key != "" && keyboard_check_pressed(ord(key)));
 }
 
 function demo_begin() {
@@ -612,15 +625,21 @@ function demo_draw() {
     s.play(dt, (d.mx - d.w / 2) / u / z + s.cam[0], (d.my - d.h / 2) / u / z + s.cam[1], d.held && !over);
     s.draw(d.w, d.h, window_get_height() / d.h);
     d.buttons = [];
-    var w = min(120, (d.w - 48) / 5), y0 = d.h - 60, fly = s == d.flight, free = fly || s.state == "calm" || s.state == "flap";
-    if (demo_button(12, y0, w, 46, fly ? "bones" : "grids", s.grid_view)) s.grid_view = !s.grid_view;
-    if (demo_button(18 + w, y0, w, 46, "skin")) s.change((s.skin + 1) mod 3);
-    if (demo_button(24 + w * 2, y0, w, 46, "roar") && free) s.say("roar");
-    if (!fly && demo_button(30 + w * 3, y0, w, 46, "wings", s.state == "flap") && free) s.say(s.state == "flap" ? "calm" : "flap");
-    if (demo_button(fly ? 30 + w * 3 : 36 + w * 4, y0, w, 46, fly ? "close up" : "fly")) demo_scene(fly ? "wall" : "flight");
+    var fly = s == d.flight, w = min(120, (d.w - 54) / (fly ? 6 : 5)), y0 = d.h - 60, free = fly || s.state == "calm" || s.state == "flap";
+    if (demo_button(12, y0, w, 46, fly ? "bones" : "grids", s.grid_view, "B")) s.grid_view = !s.grid_view;
+    if (demo_button(18 + w, y0, w, 46, "skin", false, "S")) s.change((s.skin + 1) mod 3);
+    if (demo_button(24 + w * 2, y0, w, 46, "roar", false, "R") && free) s.say("roar");
+    if (!fly && demo_button(30 + w * 3, y0, w, 46, "wings", s.state == "flap", "W") && free) s.say(s.state == "flap" ? "calm" : "flap");
+    if (demo_button(fly ? 30 + w * 3 : 36 + w * 4, y0, w, 46, fly ? "close up" : "fly", false, "C")) demo_scene(fly ? "wall" : "flight");
+    static shown = 0;           // which of the shows
+    if (fly && demo_button(36 + w * 4, y0, w, 46, "next show", shown > 0, "N")) {
+        shown = (shown + 1) mod array_length(demo_show_names());
+        demo_show(s, demo_show_names()[shown][0]);
+    }
     var tip = fly ? (d.moved > 6 ? "It flies by itself. Move to steer, hold for fire." : "Beacons lit: " + string(s.lit)) : "Move: it looks at you.  Hold: fire.";
-    if (s.see > 0) tip = fly ? "51 bones, one mesh for tail, body and neck" : string(s.data.armatures[0].bone_count - 5) + " bones, 5 surfaces";
-    var wide = d.w > d.h, space = wide ? d.w - 5 * (w + 6) - 40 : d.w - 28;
+    if (fly && shown > 0) tip = demo_show_names()[shown][1];
+    if (s.see > 0) tip = fly ? string(s.data.armatures[0].bone_count) + " bones, one mesh for tail, body and neck" : string(s.data.armatures[0].bone_count - 5) + " bones, 5 surfaces";
+    var wide = d.w > d.h, space = wide ? d.w - (fly ? 6 : 5) * (w + 6) - 40 : d.w - 28;
     demo_text(d.w - 14, wide ? y0 + 23 : y0 - 28, tip, c_white, min(1.25, space / (string_length(tip) * 9)), fa_right);
     demo_text(d.w - 12, 26, string(round(fps)) + " fps", c_white, 1.1, fa_right);
 }

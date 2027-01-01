@@ -80,8 +80,9 @@ for w, (wx, wy, k) in WINGS.items():
         bone(f"tip{i}_{w}", f"finger{i}_{w}", half, 0, 0, half)
 LEGS = {"hind_near": ("body", -104, 28, 1.0), "hind_far": ("body", -70, 22, 0.92), "fore_near": ("chest", 104, 44, 0.80), "fore_far": ("chest", 134, 38, 0.74)}
 for n, (up, x, y, k) in LEGS.items():
-    bone(n, up, x, y, 0, world=True, sx=k, sy=k)
-    bone(n + "_foot", n, -8, 118)
+    bone(n, up, x, y, 90, 118, world=True, sx=k, sy=k)
+    bone(n + "_foot", n, 118, 8, 0, 112)
+for n, x in (("near", 190), ("far", 215)): bone("grab_" + n, "root", x, 190)       # where a front foot reaches, once the game asks for it
 
 
 def wing_slot(w):
@@ -91,8 +92,8 @@ def wing_slot(w):
 
 def leg_slot(n):
     dark = dict(color=FAR) if "far" in n else {}
-    slot(n + "_foot", n + "_foot", pic("foot"), **dark)
-    slot(n, n, pic("thigh"), **dark)
+    slot(n + "_foot", n + "_foot", pic("foot", angle=-90), **dark)
+    slot(n, n, pic("thigh", angle=-90), **dark)
 
 
 wing_slot("far")
@@ -177,8 +178,17 @@ ANIMS += [
                                                        dict(name="head", rotateFrame=[dict(duration=10, tweenEasing=0), dict(duration=0, rotate=-11)])]),
     dict(name="blink", duration=10, playTimes=0, bone=[dict(name="lid", scaleFrame=[dict(duration=10, tweenEasing=0), dict(duration=0, x=1, y=2.2)])]),
 ]
-ANIMS.append(dict(name="steer", type="tree", duration=30, playTimes=0, fadeInTime=0, timeline=[dict(name=n, type=40, frame=[dict(duration=30, value=v)]) for n, v in (("look", 0.5), ("bend", 0.5), ("eye", 0.5), ("mouth", 0), ("blink", 0))]))
-FLYER = armature("flyer", "fly")
+grabs = lambda n, w: dict(name="grab_" + n, frame=[dict(duration=10, tweenEasing=0, weight=0, bendPositive=True), dict(duration=0, weight=1, bendPositive=True)][w:])
+ANIMS += [dict(name="grab_" + n, duration=10, playTimes=0, ik=[grabs(n, 0)]) for n in ("near", "far")]
+ANIMS.append(dict(name="steer", type="tree", duration=30, playTimes=0, fadeInTime=0, timeline=[dict(name=n, type=40, frame=[dict(duration=30, value=v)]) for n, v in (("look", 0.5), ("bend", 0.5), ("eye", 0.5), ("mouth", 0), ("blink", 0), ("grab_near", 0), ("grab_far", 0))]))
+FLYER = armature("flyer", "fly", ik=[dict(name="grab_" + n, bone=f"fore_{n}_foot", target="grab_" + n, chain=1, bendPositive=True, weight=0) for n in ("near", "far")])
+# parts of a skin as skins of their own, to put on over another: "frost wings"
+GROUPS = dict(wings=("wing_near", "wing_far"), head=("head", "jaw", "throat", "tongue", "eye", "pupil", "lid", "ear", "horn", "horn_small", "horn_far"),
+              body=("torso", *(n + e for n in LEGS for e in ("", "_foot"))))
+rows = FLYER["skin"][1]["slot"]
+for skin in SKINS:
+    for g, names in GROUPS.items():
+        FLYER["skin"].append(dict(name=f"{skin} {g}", slot=json.loads(json.dumps([q for q in rows if q["name"] in names]).replace("frost/", skin + "/"))))
 
 n = [a.pop("points") for a in (FLYER, KNIGHT, TOWER)]
 with open(os.path.join(OUT, "flyer_ske.json"), "w", newline="\n") as f:

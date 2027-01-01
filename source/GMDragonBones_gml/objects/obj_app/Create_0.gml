@@ -10,6 +10,7 @@ if (os_browser == browser_not_a_browser && file_exists("dragonbones_run.txt")) {
     mode = string_trim(file_text_read_string(f));
     file_text_close(f);
 }
+if (os_browser == browser_not_a_browser && environment_get_variable("DRAGONBONES_FILM") != "") mode = "clips";
 demo_begin();
 if (mode == "autotest" || mode == "wallfilm" || mode == "wallquick") demo_scene("wall");
 if (mode == "autotest") test_begin();

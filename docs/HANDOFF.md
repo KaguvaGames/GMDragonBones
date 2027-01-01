@@ -30,5 +30,6 @@ taken from the height maps, the grids folded over at the edges.
 ## Running
 
 - `tools/windows/run_windows.ps1 -Run autotest` (or `film`, `quick`, `wallfilm`, `wallquick`, `inside`, `insidequick`: the film from the bones to the game). From SSH use `run_task.ps1`: a window can't open in session 0.
+- `DRAGONBONES_FILM=half+grab` (names: `demo_clips()` in `scr_shows`) saves clips of single features as raw 1920x1080 pictures at 60 a second in the save folder, `dragonbones_show`; `-q` after a name: every 30th as PNG. `scr_shows` also has the shows.
 - `tools/web/run_web.ps1`, `tools/linux/run_linux.sh`, `tools/mac/run_mac.sh`, `tools/mac/ios_*.sh`, `tools/android/apk.ps1`.
 - Igor says "ok" in spite of GML errors: the scripts look for `Error : gml` in the log.

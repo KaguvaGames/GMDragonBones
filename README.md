@@ -87,8 +87,8 @@ corner, colour and event with what the official runtime gives. It also loads 11 
 
 | Platform | Result | Where |
 |---|---|---|
-| Windows | 32835 passed, 0 failed | Windows 10 PC |
-| macOS | 32835 passed, 0 failed | Mac mini (Apple chip) |
+| Windows | 32835 passed, 0 failed | Windows 10 PC (31 December 2026) |
+| macOS | 32835 passed, 0 failed | Mac mini (Apple chip) (31 December 2026) |
 | Linux | 32835 passed, 0 failed | Ubuntu 24.04, virtual machine |
 | HTML5 | 32835 passed, 0 failed | Microsoft Edge |
 | Android | 32835 passed, 0 failed | real Pixel 9 (29 December 2026) |
@@ -97,6 +97,8 @@ corner, colour and event with what the official runtime gives. It also loads 11 
 | iOS | 32835 passed, 0 failed | simulator, iOS 27.2 |
 
 The largest difference from the official runtime was 0.00015 of a value.
+
+The demo's shows (key N) were added on 31 December 2026: since then the self-test ran again on Windows and macOS only.
 
 **Not tried:** other phones and tablets, playing the demo by hand on a phone, Safari and Firefox, consoles, compiled builds (YYC), and files exported by LoongBones itself: the examples come from the DragonBones project. The example characters are not ours to share, so the
 copy you download runs only the two made for this test: 4582 checks in all.
@@ -107,7 +109,7 @@ Milliseconds for one frame, interpreted builds (VM).
 
 | | Windows PC | Mac mini | Pixel 9 | iPhone 13 |
 |---|---|---|---|---|
-| The flying dragon with its knight: 58 bones, 583 mesh points: pose | 1.0 to 1.1 | 0.46 | 0.53 | 0.44 |
+| The flying dragon with its knight: 60 bones (58 when timed), 583 mesh points: pose | 1.0 to 1.1 | 0.46 | 0.53 | 0.44 |
 | The same, drawn | 4.3 to 6.1 | 2.0 | 2.3 | 2.0 |
 | The dragon on the wall: 47 bones, 5 surfaces, 1,010 mesh points: pose | 2.6 to 2.8 | 1.2 | 1.4 | 1.1 |
 | The same, drawn | 7.5 to 8.1 | 3.3 | 3.9 | 3.3 |
@@ -124,8 +126,11 @@ The Windows PC is a laptop chip from 2017 (Core i7-7700HQ). In a browser at 1280
 A dragon flies over a forest at night with a knight on its back and lights the beacons on the towers. It finds its own way; move the pointer to steer it and hold the button for fire. Buttons show its bones and meshes,
 sweep a new skin over it and make it roar. "Close up" goes to a second scene, where a dragon on a castle wall turns its head to the pointer.
 
-- **The flight:** one file with three characters. The dragon has 51 bones; tail, body and neck are one mesh, and so is each wing. The knight is a character inside the dragon and plays its own animations
+- **The flight:** one file with three characters. The dragon has 53 bones; tail, body and neck are one mesh, and so is each wing. The knight is a character inside the dragon and plays its own animations
   (`dragonbones_play_inside`). The towers are characters too, with a flag in the wind.
+- **The shows:** "Next show" goes through four of them; each runs by itself until you touch the screen. The claws reach for the pointer (IK); tap the wings, head or body for another colour (skins for parts);
+  throw lights at the dragon (hit areas); 300 dragons at once (recorded clips).
+- **Keys:** B bones, S skin, R roar, C the other scene, N next show, W wings (on the wall).
 - **The close up:** 47 bones, 5 surfaces and 1,010 mesh points. The head turns because each layer of the face lies on a grid that moves as a solid would.
 
 The sky, the forest, the light and the fire are ordinary GameMaker shaders of the demo, given to `dragonbones_draw` with `shader_set`.

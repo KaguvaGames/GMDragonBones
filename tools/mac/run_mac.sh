@@ -36,6 +36,8 @@ open -n -W -a "$RUNNER_APP" --env "DRAGONBONES_RUN=$AUTOTEST" --stdout "$OUT/run
 OPENPID=$!
 T=0
 while kill -0 $OPENPID 2>/dev/null && [ $T -lt "$SECS" ]; do sleep 1; T=$((T + 1)); done
+# "open -W" sometimes returns while the game still runs: the log tells when it ended
+while pgrep -f "game $GAME/game.ios" >/dev/null && ! grep -q "###game_end" "$OUT/runner.log" 2>/dev/null && [ $T -lt "$SECS" ]; do sleep 1; T=$((T + 1)); done
 if kill -0 $OPENPID 2>/dev/null; then echo "TIMEOUT after ${SECS}s: killing"; screencapture -x "$OUT/timeout_screen.png" 2>/dev/null; pkill -f "game $GAME/game.ios"; fi
 wait $OPENPID 2>/dev/null
 cp "$SAVE"/dragonbones_* "$OUT/" 2>/dev/null
