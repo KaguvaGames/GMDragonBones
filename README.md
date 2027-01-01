@@ -98,7 +98,7 @@ corner, colour and event with what the official runtime gives. It also loads 11 
 
 The largest difference from the official runtime was 0.00015 of a value.
 
-The demo's shows (key N) were added on 31 December 2026: since then the self-test ran again on Windows and macOS only.
+The demo's shows (key N) were added on 31 December 2026: since then the self-test ran again on Windows, macOS, Linux and HTML5 (the last two with the two free characters, 4582 checks), and the shows themselves were looked at on Linux and in Edge. Not yet on phones.
 
 **Not tried:** other phones and tablets, playing the demo by hand on a phone, Safari and Firefox, consoles, compiled builds (YYC), and files exported by LoongBones itself: the examples come from the DragonBones project. The example characters are not ours to share, so the
 copy you download runs only the two made for this test: 4582 checks in all.
