@@ -78,6 +78,7 @@ function test_begin() {
     if (!test_web() && file_exists("dragonbones_log.txt")) file_delete("dragonbones_log.txt");
     test_log("GMDragonBones " + DRAGONBONES_VERSION + ", GameMaker " + GM_runtime_version + (test_web() ? ", browser" : ", os " + string(os_type)) + (code_is_compiled() ? ", compiled" : ""));
     var add = function(name, f, arg = undefined) { array_push(global.test.jobs, { name: name, f: f, arg: arg }); };
+    add("shaders", test_shaders);
     add("loading", test_loading);
     add("playing", test_playing);
     add("skins and displays", test_dressing);
@@ -94,6 +95,12 @@ function test_begin() {
         for (var i = 0; i < array_length(list); i++) if (string_pos("probe", list[i]) == 0) add(list[i], test_golden, "ref/" + list[i]);
     }
     else test_log("(the official runtime's own files are not in this build)");
+}
+
+/// A phone's graphics driver can refuse what a computer's takes: the picture is then wrong without any other error.
+function test_shaders() {
+    var list = [shd_demo_blur, shd_demo_fire, shd_demo_grey, shd_demo_land, shd_demo_lit, shd_demo_post, shd_demo_sky, shd_dragonbones];
+    for (var i = 0; i < array_length(list); i++) test_ok(shader_is_compiled(list[i]), "the shader " + string(list[i]) + " compiles");
 }
 
 /// One test in each Draw event.

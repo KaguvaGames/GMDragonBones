@@ -100,8 +100,10 @@ The largest difference from the official runtime was 0.00015 of a value.
 
 The demo's shows (key N) were added on 31 December 2026: since then the self-test ran again on Windows, macOS, Linux and HTML5 (the last two with the two free characters, 4582 checks), and the shows themselves were looked at on Linux and in Edge. Not yet on phones.
 
+On 1 January 2027 the light shader of the demo was changed, because Android refused it and drew the flight without its relief, and 8 checks were added: every shader of the demo compiles. With the two free characters, Windows, macOS, HTML5 and the Android emulator passed 4590 checks, with 0 failed, and the flight shows right on the emulator. Linux, real phones and iOS were not run again; the code that desktops draw with is the same as before.
+
 **Not tried:** other phones and tablets, playing the demo by hand on a phone, Safari and Firefox, consoles, compiled builds (YYC), and files exported by LoongBones itself: the examples come from the DragonBones project. The example characters are not ours to share, so the
-copy you download runs only the two made for this test: 4582 checks in all.
+copy you download runs only the two made for this test: 4590 checks in all.
 
 ## Speed
 
