@@ -98,9 +98,13 @@ corner, colour and event with what the official runtime gives. It also loads 11 
 
 The largest difference from the official runtime was 0.00015 of a value.
 
-The demo's shows (key N) were added on 31 December 2026: since then the self-test ran again on Windows, macOS, Linux and HTML5 (the last two with the two free characters, 4582 checks), and the shows themselves were looked at on Linux and in Edge. Not yet on phones.
+The demo's shows (key N) were added on 31 December 2026: since then the self-test ran again on Windows, macOS, Linux and HTML5 (the last two with the two free characters, 4582 checks), and the shows themselves were looked at on Linux and in Edge.
 
-On 1 January 2027 the light shader of the demo was changed, because Android refused it and drew the flight without its relief, and 8 checks were added: every shader of the demo compiles. With the two free characters, Windows, macOS, HTML5 and the Android emulator passed 4590 checks, with 0 failed, and the flight shows right on the emulator. Linux, real phones and iOS were not run again; the code that desktops draw with is the same as before.
+On 1 January 2027 the light shader of the demo was changed, because the Android emulator refused it and drew the flight without its relief, and 8 checks were added: every shader of the demo compiles. With the two free characters, Windows, macOS, HTML5 and the Android emulator passed 4590 checks, with 0 failed, and the flight shows right on the emulator. Linux was not run again; the code that desktops draw with is the same as before.
+
+On 2 January 2027 the demo's pages were opened on a real iPhone 13 for the first time, by the test itself and not by hand. The skies showed wrong there, as phones count with fewer digits in a shader unless it asks for more; now the demo's shaders ask. The iPhone and macOS passed 4590 checks, with 0 failed, and every page shows right.
+
+On phones the demo draws its scene at 0.6 of the screen's width and height, and the text and buttons at full size. On the iPhone 13 that gives 60 frames a second instead of 31 to 40, and 42 instead of 24 on the page with the whole flock. It looks a little softer. Desktops and browsers draw at full size.
 
 **Not tried:** other phones and tablets, playing the demo by hand on a phone, Safari and Firefox, consoles, compiled builds (YYC), and files exported by LoongBones itself: the examples come from the DragonBones project. The example characters are not ours to share, so the
 copy you download runs only the two made for this test: 4590 checks in all.

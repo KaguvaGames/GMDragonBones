@@ -1,4 +1,7 @@
 // One puff of fire, drawn many times with added light. The colour of the vertex says: red how old it is (0 to 1), green which one it is, blue nothing.
+#ifdef GL_ES
+precision highp float; // phones start with half precision, which ends at 65504
+#endif
 varying vec2 v_uv;
 varying vec2 v_place;
 varying vec4 v_colour;

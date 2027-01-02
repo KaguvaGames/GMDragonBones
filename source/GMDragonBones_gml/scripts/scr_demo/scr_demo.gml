@@ -430,7 +430,7 @@ function DragonScene(_file = "dragon") constructor
 
     static surfaces = function(_w, _h)
     {
-        var _q = [[scene, _w, _h], [soft, _w div 4, _h div 4], [soft2, _w div 4, _h div 4]];
+        var _n = 4 * demo_sharp(), _q = [[scene, _w, _h], [soft, floor(_w / _n), floor(_h / _n)], [soft2, floor(_w / _n), floor(_h / _n)]];
         for (var _i = 0; _i < 3; _i++)
         {
             var _s = _q[_i][0];
@@ -537,6 +537,13 @@ function DragonScene(_file = "dragon") constructor
 
 // ---- the page -------------------------------------------------------------------------------------
 
+/// How sharp the scene is drawn: 1 is every point of the screen. Phones have small, fine screens, so they draw fewer points and run
+/// faster. Texts and buttons stay sharp.
+function demo_sharp()
+{
+    return os_browser == browser_not_a_browser && (os_type == os_android || os_type == os_ios) ? 0.6 : 1;
+}
+
 function demo_text(xx, yy, text, colour = c_white, scale = 1.25, align = fa_left) {
     draw_set_halign(align);
     draw_set_valign(fa_middle);
@@ -623,7 +630,7 @@ function demo_draw() {
     s.cam = [640, 360 + 60 * (1 - z), z];
     if (s == d.flight) s.alone = d.moved > 6;
     s.play(dt, (d.mx - d.w / 2) / u / z + s.cam[0], (d.my - d.h / 2) / u / z + s.cam[1], d.held && !over);
-    s.draw(d.w, d.h, window_get_height() / d.h);
+    s.draw(d.w, d.h, window_get_height() / d.h * demo_sharp());
     d.buttons = [];
     var fly = s == d.flight, w = min(120, (d.w - 54) / (fly ? 6 : 5)), y0 = d.h - 60, free = fly || s.state == "calm" || s.state == "flap";
     if (demo_button(12, y0, w, 46, fly ? "bones" : "grids", s.grid_view, "B")) s.grid_view = !s.grid_view;

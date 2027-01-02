@@ -1,4 +1,7 @@
 // Dusk: a huge low moon, long burning clouds, mountains and a castle far away. Lightning now and then.
+#ifdef GL_ES
+precision highp float; // phones start with half precision, which ends at 65504
+#endif
 varying vec2 v_uv;
 varying vec2 v_place;
 varying vec4 v_colour;
@@ -63,6 +66,18 @@ void main()
     vec3 moon = mix(vec3(1.0, 0.86, 0.62), u_tint, 0.45) * marks * (1.0 - 0.25 * pow(d / u_moon.z, 5.0));
     c = mix(c, moon * 1.05, disc);
     c += u_tint * (0.50 * exp(-max(0.0, d - u_moon.z) / 70.0) + 0.16 * exp(-d / 420.0)) * (1.0 - disc);
+#ifdef GL_ES
+    float from = -1.0;
+    // phones: the clouds behind a mountain are not worked out. The picture is the same
+    for (int i = 0; i < 3; i++)
+    {
+        float k = float(i);
+        float x = p.x + u_scroll * (0.03 + 0.045 * k);
+        float top = 500.0 + 46.0 * k - 150.0 * pow(noise(vec2(x * (0.0042 + 0.0013 * k) + 31.0 * k, 2.0 + k)), 1.5) - 26.0 * noise(vec2(x * 0.021 + 9.0 * k, 4.0)) - 7.0 * noise(vec2(x * 0.11, 8.0 + k));
+        if (p.y > top + 1.0) from = k;
+    }
+    if (from < 0.0)
+#endif
     for (int i = 0; i < 3; i++)
     {
         float k = float(i);
@@ -81,6 +96,9 @@ void main()
     for (int i = 0; i < 3; i++)
     {
         float k = float(i);
+#ifdef GL_ES
+        if (k < from) continue;
+#endif
         float x = p.x + u_scroll * (0.03 + 0.045 * k);
         float top = 500.0 + 46.0 * k - 150.0 * pow(noise(vec2(x * (0.0042 + 0.0013 * k) + 31.0 * k, 2.0 + k)), 1.5) - 26.0 * noise(vec2(x * 0.021 + 9.0 * k, 4.0)) - 7.0 * noise(vec2(x * 0.11, 8.0 + k));
         float on = smoothstep(top - 1.0, top + 1.0, p.y);

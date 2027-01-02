@@ -1,4 +1,7 @@
 // One row of hills with a forest on it, seen against the light, with mist in the valleys.
+#ifdef GL_ES
+precision highp float; // phones start with half precision, which ends at 65504
+#endif
 varying vec2 v_uv;
 varying vec2 v_place;
 varying vec4 v_colour;
