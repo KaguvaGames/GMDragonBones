@@ -104,7 +104,7 @@ On 1 January 2027 the light shader of the demo was changed, because the Android 
 
 On 2 January 2027 the demo's pages were opened on a real iPhone 13 for the first time, by the test itself and not by hand. The skies showed wrong there, as phones count with fewer digits in a shader unless it asks for more; now the demo's shaders ask. The iPhone and macOS passed 4590 checks, with 0 failed, and every page shows right.
 
-On phones the demo draws its scene at 0.6 of the screen's width and height, and the text and buttons at full size. On the iPhone 13 that gives 60 frames a second instead of 31 to 40, and 42 instead of 24 on the page with the whole flock. It looks a little softer. Desktops and browsers draw at full size.
+On phones the demo draws its scene at 0.6 of the screen's width and height, and the text and buttons at full size. On the iPhone 13 that gives 60 frames a second instead of 31 to 40, and 42 instead of 24 on the page with the whole flock. The Pixel 9 passed the same 4590 checks on that day, shows every page right and runs at 58 to 60. It looks a little softer. Desktops and browsers draw at full size.
 
 **Not tried:** other phones and tablets, playing the demo by hand on a phone, Safari and Firefox, consoles, compiled builds (YYC), and files exported by LoongBones itself: the examples come from the DragonBones project. The example characters are not ours to share, so the
 copy you download runs only the two made for this test: 4590 checks in all.
